@@ -33,6 +33,15 @@
           <h2>Test a lead</h2>
           <label>Name<input name="name" maxlength="200" placeholder="Alex Smith"></label>
           <label>Email<input name="email" type="email" maxlength="254" placeholder="alex@example.com"></label>
+          <label>Reply language
+            <select name="locale">
+              <option value="en">English</option>
+              <option value="es">Español</option>
+              <option value="fr">Français</option>
+              <option value="de">Deutsch</option>
+              <option value="pt">Português</option>
+            </select>
+          </label>
           <label>Inquiry<textarea name="message" required maxlength="5000" placeholder="We need a demo and pricing for 20 locations as soon as possible."></textarea></label>
           <button type="submit">Analyze inquiry</button>
         </form>

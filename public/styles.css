@@ -34,6 +34,7 @@ main { max-width: 1120px; margin: 0 auto; padding: 32px 24px 64px; }
 form { display: grid; gap: 14px; }
 label { display: grid; gap: 6px; font-weight: 700; }
 input, textarea { width: 100%; border: 1px solid #bcc8d6; border-radius: 8px; padding: 12px; font: inherit; }
+select { width: 100%; border: 1px solid #bcc8d6; border-radius: 8px; padding: 12px; font: inherit; background: white; }
 textarea { min-height: 120px; resize: vertical; }
 button { border: 0; border-radius: 8px; background: #1d4ed8; color: white; padding: 13px 16px; font-weight: 800; cursor: pointer; }
 output { background: #edf4ff; border-radius: 12px; padding: 20px; align-self: stretch; }

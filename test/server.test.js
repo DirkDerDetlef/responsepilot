@@ -46,3 +46,13 @@ test("draft improvement is deterministic without provider credentials", async ()
   const lead = analyzeLead({ name: "Alex", message: "Please send a quote." });
   assert.equal(await improveDraft(lead), lead.draft);
 });
+
+test("localized sales drafts are supported", () => {
+  const spanish = analyzeLead({
+    name: "Alex",
+    message: "Necesito cotización y una demo.",
+    locale: "es"
+  });
+  assert.equal(spanish.locale, "es");
+  assert.match(spanish.draft, /Alex/);
+});

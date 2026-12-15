@@ -1,0 +1,19 @@
+{
+  "name": "ResponsePilot 14-Day Pilot",
+  "setup_fee_usd": 0,
+  "pilot_fee_usd": 149,
+  "pilot_days": 14,
+  "included_inquiries": 500,
+  "scope": [
+    "One shared inbox or web form",
+    "Lead priority and intent classification",
+    "Human-approved response drafts",
+    "Weekly performance summary"
+  ],
+  "conversion_offer": "Monthly service at $299/month after one paid pilot",
+  "acceptance_criteria": [
+    "At least 50 real inquiries processed",
+    "Customer confirms value or identifies a specific missing requirement",
+    "Customer decides to continue or stop without renewal commitment"
+  ]
+}

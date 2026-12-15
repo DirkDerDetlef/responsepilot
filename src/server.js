@@ -32,7 +32,7 @@ async function saveLead(lead) {
   await writeFile(leadsFile, JSON.stringify(leads.slice(0, 1000), null, 2));
 }
 
-export function analyzeLead({ name = "", email = "", message = "", source = "website" }) {
+export function analyzeLead({ name = "", email = "", message = "", source = "website", locale = "en" }) {
   const text = `${name} ${email} ${message}`.toLowerCase();
   const urgentTerms = ["urgent", "asap", "today", "emergency", "now", "immediately", "outage"];
   const purchaseTerms = ["quote", "pricing", "price", "buy", "purchase", "demo", "schedule", "book", "proposal"];
@@ -55,21 +55,44 @@ export function analyzeLead({ name = "", email = "", message = "", source = "web
     question: "Answer the question and offer a relevant call only if needed."
   }[intent];
 
-  const draft = {
+  const localizedDraft = {
+    es: {
+      urgent: `Hola ${name || "tienes"}, gracias por tu mensaje. Podemos ayudarte. Indícanos cuándo te viene bien y el mejor número para contactar contigo.`,
+      sales: `Hola ${name || "tienes"}, gracias por tu interés. ¿Podemos programar una llamada de 15 minutos para entender tus necesidades y recomendar el siguiente paso?`,
+      question: `Hola ${name || "tienes"}, gracias por tu mensaje. ¿Qué resultado quieres conseguir?`
+    },
+    fr: {
+      urgent: `Bonjour ${name || "à vous"}, merci pour votre message. Nous pouvons vous aider. Indiquez-nous quand vous êtes disponible et le meilleur numéro pour vous joindre.`,
+      sales: `Bonjour ${name || "à vous"}, merci pour votre intérêt. Pouvons-nous programmer un appel de 15 minutes pour comprendre vos besoins et proposer la prochaine étape ?`,
+      question: `Bonjour ${name || "à vous"}, merci pour votre message. Quel résultat souhaitez-vous obtenir ?`
+    },
+    de: {
+      urgent: `Hallo ${name || "zusammen"}, vielen Dank für Ihre Nachricht. Wir können helfen. Bitte nennen Sie Ihren Wunschtermin und eine Rufnummer.`,
+      sales: `Hallo ${name || "zusammen"}, vielen Dank für Ihr Interesse. Könnten wir einen 15-minütigen Termin vereinbaren, um Ihre Anforderungen zu besprechen?`,
+      question: `Hallo ${name || "zusammen"}, vielen Dank für Ihre Nachricht. Welches Ziel möchten Sie erreichen?`
+    },
+    pt: {
+      urgent: `Olá ${name || "tudo bem"}, obrigado pela mensagem. Podemos ajudar. Informe seu horário preferido e o melhor número para contato.`,
+      sales: `Olá ${name || "tudo bem"}, obrigado pelo interesse. Podemos agendar uma conversa de 15 minutos para entender suas necessidades e indicar o próximo passo?`,
+      question: `Olá ${name || "tudo bem"}, obrigado pela mensagem. Qual resultado você deseja alcançar?`
+    }
+  };
+  const drafts = localizedDraft[locale] || {
     spam: "",
     urgent: `Hi ${name || "there"}, thanks for reaching out. We can help with this. Please reply with your preferred time and the best number to reach you.`,
     sales: `Hi ${name || "there"}, thanks for your interest. We would be happy to help. Could we schedule a 15-minute call to understand your needs and recommend the right next step?`,
     question: `Hi ${name || "there"}, thanks for your message. I reviewed your request and can clarify the details. What outcome are you trying to achieve?`
-  }[intent];
+  };
+  const draft = intent === "spam" ? "" : drafts[intent];
 
-  return { priority, intent, action, draft, source };
+  return { priority, intent, action, draft, source, locale };
 }
 
 export async function improveDraft(lead) {
   if (!aiApiUrl || !aiApiKey) return lead.draft;
 
   const prompt = [
-    "Write a concise, professional English reply for a B2B lead.",
+    `Write a concise, professional reply for a B2B lead in locale "${lead.locale || "en"}".`,
     "Do not make promises or invent prices.",
     "Ask for one useful next step.",
     `Customer name: ${lead.name || "unknown"}`,
@@ -186,6 +209,50 @@ export function createServer() {
           return;
         }
         sendJson(res, 200, { leads: await readLeads() });
+        return;
+      }
+
+      if (req.method === "GET" && url.pathname === "/api/leads.csv") {
+        if (adminApiKey && req.headers["x-admin-key"] !== adminApiKey) {
+          sendJson(res, 401, { error: "Unauthorized." });
+          return;
+        }
+        const leads = await readLeads();
+        const escapeCsv = (value) => `"${String(value ?? "").replaceAll('"', '""')}"`;
+        const header = ["id", "createdAt", "name", "email", "message", "locale", "priority", "intent"];
+        const rows = leads.map((lead) => [
+          lead.id,
+          lead.createdAt,
+          lead.name,
+          lead.email,
+          lead.message,
+          lead.locale,
+          lead.priority,
+          lead.intent
+        ].map(escapeCsv).join(","));
+        res.writeHead(200, {
+          "Content-Type": "text/csv; charset=utf-8",
+          "Content-Disposition": "attachment; filename=\"responsepilot-leads.csv\"",
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff"
+        });
+        res.end([header.map(escapeCsv).join(","), ...rows].join("\n"));
+        return;
+      }
+
+      if (req.method === "GET" && url.pathname === "/api/metrics") {
+        if (adminApiKey && req.headers["x-admin-key"] !== adminApiKey) {
+          sendJson(res, 401, { error: "Unauthorized." });
+          return;
+        }
+        const leads = await readLeads();
+        const totals = leads.reduce((acc, lead) => {
+          acc.total += 1;
+          acc[lead.priority] = (acc[lead.priority] || 0) + 1;
+          acc[lead.intent] = (acc[lead.intent] || 0) + 1;
+          return acc;
+        }, { total: 0 });
+        sendJson(res, 200, totals);
         return;
       }
 
