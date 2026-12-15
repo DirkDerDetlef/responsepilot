@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ResponsePilot - Turn every inquiry into a next step</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <main>
+      <section class="hero">
+        <div>
+          <p class="eyebrow">AI lead response operations</p>
+          <h1>Turn every inquiry into a next step.</h1>
+          <p>ResponsePilot qualifies incoming leads, identifies urgency, and prepares a human-approved response.</p>
+          <a class="button" href="#demo">Try the demo</a>
+        </div>
+        <aside class="promise">
+          <strong>$900 setup</strong>
+          <span>+$300/month</span>
+          <small>Single CRM or inbox integration; 500 inquiries/month</small>
+        </aside>
+      </section>
+
+      <section class="steps">
+        <article><span>1</span><h2>Capture</h2><p>Collect forms, inboxes, and chat inquiries.</p></article>
+        <article><span>2</span><h2>Prioritize</h2><p>Classify intent and urgency consistently.</p></article>
+        <article><span>3</span><h2>Respond</h2><p>Prepare a useful draft for team approval.</p></article>
+      </section>
+
+      <section id="demo" class="demo">
+        <form id="lead-form">
+          <h2>Test a lead</h2>
+          <label>Name<input name="name" maxlength="200" placeholder="Alex Smith"></label>
+          <label>Email<input name="email" type="email" maxlength="254" placeholder="alex@example.com"></label>
+          <label>Inquiry<textarea name="message" required maxlength="5000" placeholder="We need a demo and pricing for 20 locations as soon as possible."></textarea></label>
+          <button type="submit">Analyze inquiry</button>
+        </form>
+        <output id="result" aria-live="polite">
+          <p>Analysis will appear here.</p>
+        </output>
+      </section>
+    </main>
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>
